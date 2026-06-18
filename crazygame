@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>午夜教室：失竊事件</title>
+
+<style>
+body{
+    font-family:Arial,sans-serif;
+    background:#111;
+    color:white;
+    text-align:center;
+    padding:20px;
+}
+
+h1{
+    color:#ffcc00;
+}
+
+#game{
+    max-width:800px;
+    margin:auto;
+}
+
+button{
+    padding:10px 20px;
+    margin:8px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+#inventory,#clues{
+    border:1px solid white;
+    padding:10px;
+    margin:10px;
+}
+
+.room{
+    margin-top:20px;
+}
+</style>
+</head>
+<body>
+
+<div id="game">
+
+<h1>🕵 午夜教室：失竊事件</h1>
+
+<h2 id="timer">剩餘時間：10:00</h2>
+
+<p id="story">
+放學後，學校展示櫃中的冠軍獎盃失竊了。
+你被委託找出犯人。
+</p>
+
+<div>
+<button onclick="goRoom('classroom')">教室</button>
+<button onclick="goRoom('hallway')">走廊</button>
+<button onclick="goRoom('security')">警衛室</button>
+<button onclick="goRoom('gym')">體育館</button>
+</div>
+
+<div class="room" id="roomInfo"></div>
+
+<div id="inventory">
+<h3>🎒背包</h3>
+<ul id="inventoryList"></ul>
+</div>
+
+<div id="clues">
+<h3>🔍線索</h3>
+<ul id="clueList"></ul>
+</div>
+
+<button onclick="accuse()">⚖️ 指認犯人</button>
+
+</div>
+
+<script>
+
+let inventory=[];
+let clues=[];
+
+let found={
+classroom:false,
+hallway:false,
+security:false,
+gym:false
+};
+
+function addItem(item){
+if(!inventory.includes(item)){
+inventory.push(item);
+updateInventory();
+}
+}
+
+function addClue(clue){
+if(!clues.includes(clue)){
+clues.push(clue);
+updateClues();
+}
+}
+
+function updateInventory(){
+let html="";
+inventory.forEach(i=>{
+html += `<li>${i}</li>`;
+});
+document.getElementById("inventoryList").innerHTML=html;
+}
+
+function updateClues(){
+let html="";
+clues.forEach(c=>{
+html += `<li>${c}</li>`;
+});
+document.getElementById("clueList").innerHTML=html;
+}
+
+function goRoom(room){
+
+let info=document.getElementById("roomInfo");
+
+if(room==="classroom"){
+
+if(!found.classroom){
+found.classroom=true;
+
+addItem("鑰匙");
+addClue("書包內發現神秘鑰匙");
+
+info.innerHTML=`
+<h2>教室</h2>
+<p>你找到一個被遺棄的書包。</p>
+<p>獲得：鑰匙</p>
+`;
+}
+else{
+info.innerHTML="<h2>教室</h2><p>沒有新發現。</p>";
+}
+}
+
+if(room==="hallway"){
+
+if(!found.hallway){
+found.hallway=true;
+
+addClue("走廊出現大型鞋印");
+
+info.innerHTML=`
+<h2>走廊</h2>
+<p>地上有明顯鞋印。</p>
+`;
+}
+else{
+info.innerHTML="<h2>走廊</h2><p>鞋印仍然存在。</p>";
+}
+}
+
+if(room==="security"){
+
+if(!found.security){
+found.security=true;
+
+addClue("監視器拍到戴帽子的學生");
+
+info.innerHTML=`
+<h2>警衛室</h2>
+<p>監視器畫面顯示犯人戴著帽子。</p>
+`;
+}
+else{
+info.innerHTML="<h2>警衛室</h2><p>監視器沒有更多內容。</p>";
+}
+}
+
+if(room==="gym"){
+
+if(!found.gym){
+found.gym=true;
+
+addClue("阿豪沒有不在場證明");
+
+info.innerHTML=`
+<h2>體育館</h2>
+<p>老師表示阿豪當時不見蹤影。</p>
+`;
+}
+else{
+info.innerHTML="<h2>體育館</h2><p>沒有新資訊。</p>";
+}
+}
+
+}
+
+function accuse(){
+
+let answer=prompt(
+"請輸入犯人名字：\n小明\n小美\n阿豪"
+);
+
+if(answer==="阿豪"){
+
+if(clues.length>=4){
+
+document.body.innerHTML=`
+<h1>🏆 真結局</h1>
+<h2>你成功破解案件！</h2>
+<p>阿豪就是偷走獎盃的人。</p>
+<p>監視器、鞋印與證詞完全吻合。</p>
+`;
+
+}else{
+
+document.body.innerHTML=`
+<h1>🙂 普通結局</h1>
+<h2>你猜中了犯人</h2>
+<p>但缺少完整證據。</p>
+`;
+}
+
+}else{
+
+document.body.innerHTML=`
+<h1>💀 壞結局</h1>
+<h2>你指認錯人</h2>
+<p>真正的犯人逃走了。</p>
+`;
+}
+
+}
+
+let time=600;
+
+let countdown=setInterval(()=>{
+
+time--;
+
+let min=Math.floor(time/60);
+let sec=time%60;
+
+document.getElementById("timer").innerHTML=
+`剩餘時間：${min}:${sec.toString().padStart(2,"0")}`;
+
+if(time<=0){
+
+clearInterval(countdown);
+
+document.body.innerHTML=`
+<h1>⏰ 時間結局</h1>
+<h2>時間到了！</h2>
+<p>案件成為永遠的謎團。</p>
+`;
+}
+
+},1000);
+
+</script>
+
+</body>
+</html>
